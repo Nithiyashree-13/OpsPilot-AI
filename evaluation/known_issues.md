@@ -1,0 +1,1 @@
+- Outlook 2019 password question: answer still told the user to back up the registry, despite the prompt rule.

@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Literal
 
 import httpx
@@ -37,6 +38,7 @@ def ollama_decide(history: list[dict]) -> str:
     response.raise_for_status()
     return response.json()["message"]["content"]
 
+NO_CONTEXT = re.compile(r"^(that|this|it) (still )?(didn'?t|did not|doesn'?t|does not) (fix|help|work)")
 
 class Agent:
     """The model only proposes an action. This class decides what really happens."""
@@ -73,6 +75,10 @@ class Agent:
             self._escalate(ticket)
             return (f"This may be a security incident. I escalated it as ticket {ticket.id}. "
                     "Contact IT support now.")
+
+                # "That didn't fix it" means nothing if we never discussed a problem
+        if not self.history and NO_CONTEXT.match(message.lower().replace("\u2019", "'")):
+            return "What problem are you having? Tell me the app, version and any error."
 
         try:
             decision = Decision.model_validate_json(self.decide_fn(

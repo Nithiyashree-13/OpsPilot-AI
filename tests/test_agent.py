@@ -54,3 +54,11 @@ def test_security_message_is_escalated_without_the_model(db):
     agent.handle("I clicked a phishing link")
     ticket = service.list_tickets(db, None)[0]
     assert (ticket.status, ticket.priority) == ("escalated", "critical")
+
+def test_no_ticket_without_a_known_problem(db):
+    agent = make_agent(db, action="create_ticket", text="Issue persists")
+    assert "What problem" in agent.handle("that didn't fix it")
+    agent.handle("yes")
+    assert service.list_tickets(db, None) == []
+
+

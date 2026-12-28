@@ -1,3 +1,15 @@
 {"question": "Outlook asks for my password every time I open it", "expected": ["Outlook/classic-outlook-for-windows/authentication/password-prompt-at-every-start-or-cannot-create-profile.md"]}
 {"question": "Outlook keeps asking me to sign in and never shows the modern Microsoft login window", "expected": ["Outlook/classic-outlook-for-windows/authentication/outlook-prompt-password-modern-authentication-enabled.md"]}
 {"question": "After our mail server connection was changed, Outlook won't stop asking for credentials", "expected": ["Outlook/classic-outlook-for-windows/authentication/outlook-prompt-password-when-use-mapi-over-http.md"]}
+{"question": "I can't sign in to Outlook and Office says it isn't activated", "expected": ["Outlook/classic-outlook-for-windows/connectivity/outlook-cannot-signin-activate.md"]}
+{"question": "Teams shows me as away even though I'm working", "expected": ["Teams/teams-im-presence/presence-not-show-actual-status.md"]}
+{"question": "I can't see the green availability dots next to names in my email", "expected": ["Outlook/classic-outlook-for-windows/user-interface/presence-icons-do-not-show-in-outlook.md"]}
+{"question": "A colleague's status just says unknown in Teams", "expected": ["Teams/teams-im-presence/contact-presence-status-unknown.md"]}
+{"question": "Outlook keeps freezing on me", "expected": ["Outlook/classic-outlook-for-windows/performance/outlook-not-responding-error-or-outlook-freezes.md"]}
+{"question": "My emails sit unsent until I press send and receive", "expected": ["Outlook/classic-outlook-for-windows/synchronization/email-stays-in-outbox-until-manually-send-or-receive.md"]}
+{"question": "Every email waits a minute before it actually goes out", "expected": ["Outlook/classic-outlook-for-windows/email-management/emails-remain-in-outbox-deferred-delivery-rule.md"]}
+{"question": "When I filter my mail search by date I get the wrong results", "expected": ["Outlook/classic-outlook-for-windows/data-files/incorrect-search-results-for-search-bar-date-filter.md"]}
+{"question": "Teams fails every time it tries to update", "expected": ["Teams/teams-administration/resolve-teams-client-update-failures.md"]}
+{"question": "My laptop keeps dropping off the Wi-Fi", "expected": ["support/windows-client/networking/wireless-network-connectivity-issues-troubleshooting.md"]}
+{"question": "I turned airplane mode off but Wi-Fi is still disabled", "expected": ["support/windows-client/networking/wireless-devices-disabled-airplane-mode-off.md"]}
+{"question": "My PC gets a blue screen saying inaccessible boot device", "expected": ["support/windows-client/performance/stop-error-7b-or-inaccessible-boot-device-troubleshooting.md"]}

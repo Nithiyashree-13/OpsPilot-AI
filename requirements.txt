@@ -6,3 +6,5 @@ httpx==0.29.0
 PyYAML==6.0.5
 
 chromadb==1.5.9
+
+SQLAlchemy==2.1.10

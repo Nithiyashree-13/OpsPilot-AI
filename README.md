@@ -1,35 +1,86 @@
 # OpsPilot AI
 
-An IT support assistant that answers from real Microsoft troubleshooting documentation with citations,
-manages support tickets and escalates problems. It runs locally with a free model.
+An agentic IT support assistant that answers questions from real Microsoft troubleshooting documentation,
+cites its sources, manages support tickets and escalates security problems.
+The language model and search run locally, so no paid API is needed.
 
-**Status:** learning project in progress. Not production ready.
+> **Status:** learning project in progress. Not production ready.
+
+![Chat: ticket creation with confirmation, then security escalation](docs/chat.png)
 
 ## Features
 
-- Semantic search over Outlook, Teams and Windows client articles (ChromaDB)
-- Cited answers from a local LLM (Ollama, `qwen3.5:4b`)
-- Ticket REST API (FastAPI, SQLite) with rule-based category and priority
-- Command-line agent that searches, asks, creates, reads and escalates tickets
-- Ticket creation needs confirmation; users can read only their own tickets through the agent
+- **Documentation search** over Outlook, Teams and Windows client articles
+- **Cited answers** from a local LLM, showing only the sources the answer cites
+- **Agent actions:** search, ask a follow-up, create a ticket, read a ticket, escalate
+- **REST API** to create, list, read and update tickets
+- **Streamlit dashboard** with chat, tickets and the agent's decisions
 
-## Requirements
+### Safeguards
 
-Windows with PowerShell, Python 3.12, Git, [Ollama](https://ollama.com), about 16 GB RAM (tested setup).
+- The model only proposes an action; Python code validates it and decides what happens
+- Tickets requested through the model need a "yes"; security incidents are escalated immediately
+- Employees can read only their own tickets
+- Paragraphs mentioning the registry or command line are removed from answers
+- "That didn't fix it" with no earlier problem prompts a question instead of a ticket
 
-## Installation
+## Screenshots
+
+| Tickets | Agent decisions |
+| --- | --- |
+| ![Ticket dashboard](docs/tickets.png) | ![Agent activity log](docs/activity.png) |
+
+## Architecture
+
+```text
+ Streamlit dashboard / command-line chat        REST client
+                  |                                  |
+                Agent  <--> local LLM          FastAPI routes
+                |     |                              |
+            RAG search \                             |
+                |       +------ Ticket service ------+
+             ChromaDB                 |
+                                    SQLite
+```
+
+## Tech stack
+
+Python 3.12, FastAPI, Pydantic, SQLAlchemy, SQLite, ChromaDB,
+sentence-transformers (`all-MiniLM-L6-v2`), Ollama (`qwen3.5:4b`), Streamlit, pytest, GitHub Actions.
+
+Developed on Windows with 16 GB RAM and an NVIDIA RTX 3050 (4 GB).
+
+## Project structure
+
+```text
+app/
+  main.py          FastAPI application
+  core/            settings
+  api/             ticket endpoints
+  tickets/         database model and ticket rules
+  rag/             parse, chunk, index, search, answer
+  agent/           tool selection, safeguards, chat
+dashboard/ui.py    Streamlit interface
+evaluation/        test questions, retrieval script, baseline, known issues
+tests/             automated tests
+docs/              screenshots
+```
+
+## Setup (Windows PowerShell)
+
+Install Python 3.12, Git and [Ollama](https://ollama.com), then:
 
 ```powershell
 git clone https://github.com/Nithiyashree-13/opspilot-ai.git
 cd opspilot-ai
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt -r requirements-ml.txt
+python -m pip install -r requirements.txt -r requirements-ml.txt -r requirements-ui.txt
 copy .env.example .env
 ollama pull qwen3.5:4b
 ```
 
-## Get the documentation and build the index
+Download the documentation and build the index. Indexing can take several minutes.
 
 ```powershell
 git clone --filter=blob:none --sparse -c core.longpaths=true https://github.com/MicrosoftDocs/SupportArticles-docs.git data\raw\support-docs
@@ -39,33 +90,81 @@ python -m app.rag.ingest
 python -m app.rag.index
 ```
 
-## Run
+At this commit, ingestion produced 968 articles and 7,148 chunks.
+
+## Usage
 
 ```powershell
-python -m app.agent.chat alice        # chat with the agent
-python -m uvicorn app.main:app        # REST API, docs at http://127.0.0.1:8000/docs
-python -m app.rag.answer "question"   # single cited answer
+python -m streamlit run dashboard/ui.py    # dashboard at http://localhost:8501
+python -m app.agent.chat alice             # command-line chat
+python -m uvicorn app.main:app             # API docs at http://127.0.0.1:8000/docs
 ```
 
-## Test and evaluate
+Try: `it's not working`, then `Outlook 2019 keeps asking for my password`,
+`that didn't fix it`, `yes`, and `I clicked a phishing link`.
+
+### API
+
+Ticket requests need an `x-user-id` header.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Service check |
+| POST | `/tickets` | Create a ticket |
+| GET | `/tickets` | List your tickets (`support` sees all) |
+| GET | `/tickets/{id}` | Read one ticket |
+| PATCH | `/tickets/{id}/status` | Employees may escalate; `support` sets any status |
+
+### Priority rules
+
+| Priority | Trigger (checked in this order) |
+| --- | --- |
+| Critical | Security words such as phishing, malware, hacked or stolen |
+| High | "everyone", "whole team", "can't work", "cannot work" |
+| Low | "how do I", "how to" |
+| Medium | Everything else |
+
+## Testing and evaluation
 
 ```powershell
 python -m pytest -q
 python -m evaluation.retrieval
 ```
 
-Retrieval baseline (27 December 2026): **Recall@5 1.00, MRR@5 0.87** on 15 questions.
-The set is small and mostly derived from article titles, so it is likely easier than real user questions.
-Answer faithfulness and tool selection have not been measured yet.
+The tests use stand-ins for the models, so they check the code, not model quality.
 
-## Limitations
+| Retrieval metric (27 December 2026, 15 questions) | Result |
+| --- | --- |
+| Recall@5 | 1.00 |
+| MRR@5 | 0.87 |
 
-- The `x-user-id` header and the chat username are **not authentication**. Do not deploy as is.
-- The model can ignore prompt rules; see `evaluation/known_issues.md`.
-- The citation check confirms source numbers exist, not that the sources support the claims.
-- Security escalation uses keywords, so it can over- or under-trigger.
+The question set is small and mostly derived from article titles, so real user questions are likely harder.
+Answer faithfulness, tool selection accuracy and latency have **not** been measured.
+
+## Known limitations
+
+- **No real authentication.** The user name can be anything. Do not deploy as is.
+- **Ticket descriptions can contain invented details.** In testing, one said the user suspected a protocol
+  issue, which the user never said. Read the description before confirming.
+- The model can ignore prompt rules or mix fixes from different problems.
+- The citation check confirms that source numbers exist, not that they support the claims.
+- The registry and security filters are keyword based, so they can miss or over-trigger.
+- The outdated-article filter only checks Outlook versions up to 2013.
+- `[!INCLUDE]` content in the documentation is not loaded.
+- The agent activity log is not saved between sessions.
+
+## Roadmap
+
+- [x] Ingestion, search and cited answers
+- [x] Ticket API
+- [x] Agent with safeguards
+- [x] Streamlit dashboard
+- [ ] Tool selection, faithfulness and latency evaluation
+- [ ] Copilot Studio and Power Automate exploration
+- [ ] Authentication, Docker and deployment
 
 ## Data attribution
 
 Documentation from [MicrosoftDocs/SupportArticles-docs](https://github.com/MicrosoftDocs/SupportArticles-docs),
-licensed CC BY 4.0. The text is cleaned and split into chunks. The data is not included in this repository.
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The text is cleaned and split into chunks.
+The documentation is not included in this repository. This project is not affiliated with Microsoft.

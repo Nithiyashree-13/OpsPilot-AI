@@ -143,9 +143,8 @@ Answer faithfulness, tool selection accuracy and latency have **not** been measu
 
 ## Known limitations
 
-- **No real authentication.** The user name can be anything. Do not deploy as is.
-- **Ticket descriptions can contain invented details.** In testing, one said the user suspected a protocol
-  issue, which the user never said. Read the description before confirming.
+- **No real authentication.** The user name can be anything. Do not deploy as is. 
+- Ticket text is the user's last few messages, so it can include an earlier, unrelated question.
 - The model can ignore prompt rules or mix fixes from different problems.
 - The citation check confirms that source numbers exist, not that they support the claims.
 - The registry and security filters are keyword based, so they can miss or over-trigger.

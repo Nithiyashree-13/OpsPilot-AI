@@ -55,6 +55,7 @@ def test_security_message_is_escalated_without_the_model(db):
     ticket = service.list_tickets(db, None)[0]
     assert (ticket.status, ticket.priority) == ("escalated", "critical")
 
+
 def test_no_ticket_without_a_known_problem(db):
     agent = make_agent(db, action="create_ticket", text="Issue persists")
     assert "What problem" in agent.handle("that didn't fix it")
@@ -62,3 +63,14 @@ def test_no_ticket_without_a_known_problem(db):
     assert service.list_tickets(db, None) == []
 
 
+def test_ticket_uses_only_the_users_words(db):
+    agent = make_agent(db, action="search", text="q")
+    agent.handle("Outlook 2019 keeps asking for my password")
+    agent.decide_fn = lambda h: json.dumps(
+        {"action": "create_ticket", "text": "User suspects a protocol issue"})
+    agent.handle("that didn't fix it")
+    agent.handle("yes")
+    ticket = service.list_tickets(db, None)[0]
+    assert "protocol" not in ticket.description
+    assert ticket.title == "Outlook 2019 keeps asking for my password"
+    assert ticket.category == "outlook"

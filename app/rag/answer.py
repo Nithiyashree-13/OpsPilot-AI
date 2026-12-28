@@ -17,7 +17,8 @@ If the sources do not answer the question, reply exactly: {NO_ANSWER}
 If you need to know the user's app or version, ask. Keep the answer short.
 Use the one fix that best matches. Never combine steps from different problems.
 If the user has not given their version and it matters, ask for it before giving steps.
-Never give registry or command-line steps. Say IT support needs to do them."""
+Never give registry or command-line steps. Say IT support needs to do them.
+If the question already names a version, never ask for the version."""
 
 
 def build_prompt(question: str, hits: list[dict]) -> str:
@@ -52,11 +53,22 @@ def check_citations(text: str, source_count: int) -> bool:
     cited = [int(n) for n in re.findall(r"\[(\d+)\]", text)]
     return bool(cited) and all(1 <= n <= source_count for n in cited)
 
+RISKY = re.compile(r"registry|regedit|HKEY_|powershell|command prompt", re.IGNORECASE)
+HANDOFF = "Some further steps need IT support. Ask me to create a ticket if this does not help."
+
+
+def remove_risky(text: str) -> str:
+    """Drop any paragraph with registry or command-line advice."""
+    paragraphs = text.split("\n\n")
+    safe = [p for p in paragraphs if not RISKY.search(p)]
+    if len(safe) < len(paragraphs):
+        safe.append(HANDOFF)
+    return "\n\n".join(safe)
 
 def answer(question: str, hits: list[dict], llm=ask_ollama) -> dict:
     if not hits:
         return {"text": NO_ANSWER, "cited_ok": False, "sources": []}
-    text = llm(SYSTEM_PROMPT, build_prompt(question, hits))
+    text = remove_risky(llm(SYSTEM_PROMPT, build_prompt(question, hits)))
     return {
         "text": text,
         "cited_ok": check_citations(text, len(hits)),

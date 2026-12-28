@@ -18,3 +18,10 @@ def test_answer_with_valid_citation():
 def test_bad_citations_are_flagged():
     assert not check_citations("Restart [2].", 1)
     assert not check_citations("Restart.", 1)
+
+def test_registry_advice_is_removed():
+    text = "Enable the setting [1].\n\nEdit the registry key HKEY_CURRENT_USER [1]."
+    result = answer("q", [HIT], llm=lambda system, user: text)
+    assert "HKEY" not in result["text"]
+    assert "Enable the setting [1]." in result["text"]
+    assert "IT support" in result["text"]

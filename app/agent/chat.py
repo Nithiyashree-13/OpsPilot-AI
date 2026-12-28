@@ -20,7 +20,7 @@ def main() -> None:
             return f"{NO_ANSWER} Ask me to create a ticket if you need help."
         if not result["cited_ok"]:
             return "I couldn't produce a properly cited answer. Ask me to create a ticket."
-        links = "\n".join(f"[{n}] {u}" for n, u in enumerate(result["sources"], 1))
+        links = "\n".join(f"[{n}] {u}" for n, u in enumerate(result["sources"], 1) if f"[{n}]" in result["text"])
         return f"{result['text']}\n\n{links}"
 
     with SessionLocal() as db:

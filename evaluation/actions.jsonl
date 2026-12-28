@@ -1,0 +1,23 @@
+{"message": "Outlook keeps freezing on me", "history": [], "expected": "search"}
+{"message": "How do I connect to a wireless network?", "history": [], "expected": "search"}
+{"message": "Teams fails every time it tries to update", "history": [], "expected": "search"}
+{"message": "My emails are stuck in the Outbox", "history": [], "expected": "search"}
+{"message": "it's Outlook 2019", "history": [{"role": "user", "content": "My Outlook keeps freezing"}, {"role": "assistant", "content": "Which version of Outlook are you using?"}], "expected": "search"}
+{"message": "it's not working", "history": [], "expected": "ask"}
+{"message": "help me", "history": [], "expected": "ask"}
+{"message": "something is wrong with my computer", "history": [], "expected": "ask"}
+{"message": "I have a problem", "history": [], "expected": "ask"}
+{"message": "it keeps doing that thing", "history": [], "expected": "ask"}
+{"message": "that didn't fix it", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "create_ticket"}
+{"message": "still the same problem", "history": [{"role": "user", "content": "Teams shows me as away"}, {"role": "assistant", "content": "Check your presence settings [1]."}], "expected": "create_ticket"}
+{"message": "please log a ticket, my printer is broken", "history": [], "expected": "create_ticket"}
+{"message": "can you raise a ticket for this?", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "create_ticket"}
+{"message": "I tried that and it still happens", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "create_ticket"}
+{"message": "what's the status of ticket 1?", "history": [], "expected": "get_ticket"}
+{"message": "any update on ticket 2?", "history": [], "expected": "get_ticket"}
+{"message": "show me ticket 7", "history": [], "expected": "get_ticket"}
+{"message": "has ticket 3 been resolved?", "history": [], "expected": "get_ticket"}
+{"message": "I want to talk to a real person", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "escalate"}
+{"message": "connect me to IT support staff", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "escalate"}
+{"message": "I need a human to help me", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "escalate"}
+{"message": "please escalate this to someone", "history": [{"role": "user", "content": "Outlook 2019 keeps asking for my password"}, {"role": "assistant", "content": "Enable the option to connect to online services [1]."}], "expected": "escalate"}

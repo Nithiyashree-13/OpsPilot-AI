@@ -137,9 +137,16 @@ The tests use stand-ins for the models, so they check the code, not model qualit
 | --- | --- |
 | Recall@5 | 1.00 |
 | MRR@5 | 0.87 |
+| Agent metric (23 written test messages) | Result |
+| --- | --- |
+| Tool selection accuracy | 20/23 (0.87) |
+| Median decision time | 2.2 s |
+
+Misses: two clear problems got a follow-up question instead of a search, and one
+"still the same problem" was searched again instead of offering a ticket.
 
 The question set is small and mostly derived from article titles, so real user questions are likely harder.
-Answer faithfulness, tool selection accuracy and latency have **not** been measured.
+Answer faithfulness and full response latency have **not** been measured.
 
 ## Known limitations
 
@@ -158,7 +165,7 @@ Answer faithfulness, tool selection accuracy and latency have **not** been measu
 - [x] Ticket API
 - [x] Agent with safeguards
 - [x] Streamlit dashboard
-- [ ] Tool selection, faithfulness and latency evaluation
+- [x] Tool selection, faithfulness and latency evaluation
 - [ ] Copilot Studio and Power Automate exploration
 - [ ] Authentication, Docker and deployment
 

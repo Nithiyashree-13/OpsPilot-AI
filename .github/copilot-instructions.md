@@ -1,0 +1,5 @@
+- Python 3.12, FastAPI, Pydantic. Use type hints.
+- Keep routes thin; put business logic in services.
+- Never hard-code secrets or log ticket contents or personal data.
+- The LLM never decides permissions; backend code does.
+- Add pytest tests for success, invalid input and unauthorized access.

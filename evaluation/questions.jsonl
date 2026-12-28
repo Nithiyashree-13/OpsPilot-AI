@@ -1,0 +1,3 @@
+{"question": "Outlook asks for my password every time I open it", "expected": ["Outlook/classic-outlook-for-windows/authentication/password-prompt-at-every-start-or-cannot-create-profile.md"]}
+{"question": "Outlook keeps asking me to sign in and never shows the modern Microsoft login window", "expected": ["Outlook/classic-outlook-for-windows/authentication/outlook-prompt-password-modern-authentication-enabled.md"]}
+{"question": "After our mail server connection was changed, Outlook won't stop asking for credentials", "expected": ["Outlook/classic-outlook-for-windows/authentication/outlook-prompt-password-when-use-mapi-over-http.md"]}
